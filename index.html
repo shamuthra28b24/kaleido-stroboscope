@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a18">
+  <title>Kaleido Stroboscope</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="app">
+    <header class="masthead">
+      <div><span class="eyebrow">Optical puzzle transmission</span><h1>Kaleido <i>Stroboscope</i></h1></div>
+      <button class="quiet" id="homeButton">LEVEL SELECT</button>
+    </header>
+
+    <section id="menuScreen" class="menu-screen">
+      <div class="intro"><p class="eyebrow">Three hard puzzles · one hidden signal</p><h2>Turn the rings.<br><span>Catch the flash.</span></h2><p>Match the target pattern, align every mirror, then fire the strobe on its secret beat.</p></div>
+      <div id="levelCards" class="level-cards"></div>
+      <div class="howto"><b>HOW TO PLAY</b><span>Click a ring or mirror to select it. Use ← / → or the turn buttons to rotate it.</span><span>Press <kbd>SPACE</kbd> on the bright pulse. <kbd>U</kbd> undo · <kbd>R</kbd> reset · <kbd>ESC</kbd> pause.</span></div>
+      <p id="savedMessage" class="saved-message">Progress saves on this device.</p>
+    </section>
+
+    <section id="gameScreen" class="game-screen" hidden>
+      <div class="statusbar">
+        <div><small>PUZZLE</small><strong id="levelName">—</strong></div>
+        <div><small>MOVES LEFT</small><strong id="movesLeft">—</strong></div>
+        <div><small>TIME</small><strong id="timeLeft">—</strong></div>
+        <div><small>FLASH SEQUENCE</small><strong id="beatReadout">—</strong></div>
+      </div>
+      <div class="canvas-wrap"><canvas id="board" width="1000" height="700" aria-label="Interactive kaleidoscope puzzle"></canvas>
+        <div id="overlay" class="overlay" hidden><div class="overlay-card"><span id="overlayKicker" class="eyebrow">SIGNAL</span><h2 id="overlayTitle">Paused</h2><p id="overlayText"></p><div class="overlay-actions"><button id="overlayPrimary" class="primary">Continue</button><button id="overlaySecondary" class="quiet">LEVEL SELECT</button></div></div></div>
+      </div>
+      <div class="control-deck">
+        <div class="selection"><small>SELECTED</small><strong id="selectedLabel">Ring 1</strong><span id="hintText">Click a ring or mirror to select it.</span></div>
+        <div class="turn-controls"><button id="turnLeft" class="turn" aria-label="Rotate selected object counterclockwise">↶</button><button id="turnRight" class="turn" aria-label="Rotate selected object clockwise">↷</button></div>
+        <button id="strobeButton" class="primary strobe">✦ <span>STROBE</span><kbd>SPACE</kbd></button>
+      </div>
+      <div class="utility-deck">
+        <button id="undoButton">↶ Undo <kbd>U</kbd></button><button id="hintButton">◎ Hint</button><button id="pauseButton">Ⅱ Pause <kbd>ESC</kbd></button><button id="resetButton">⟲ Reset <kbd>R</kbd></button>
+      </div>
+      <p id="flashMessage" class="flash-message" aria-live="polite">Match the target and catch the correct flash.</p>
+    </section>
+    <footer><span>KALEIDO STROBOSCOPE</span><span>Watch the light. Trust the pattern.</span></footer>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>
