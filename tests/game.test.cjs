@@ -87,6 +87,13 @@ test('undo, reset, hint, timer, and pause preserve their contracts',()=>{
   const before=g.remaining;g.update(2);assert.equal(g.remaining,before-2);g.pause();const paused=g.remaining;g.update(4);assert.equal(g.remaining,paused);
 });
 
+test('game controls disable while paused and recover on resume',()=>{
+  const g=createGame();g.startLevel(0);g.pause();
+  for(const id of ['#strobeButton','#turnLeft','#turnRight','#hintButton','#pauseButton','#resetButton','#undoButton'])assert.equal(g.elements.get(id).disabled,true,id);
+  g.elements.get('#overlayPrimary').onclick();
+  assert.equal(g.state,'play');assert.equal(g.elements.get('#strobeButton').disabled,false);assert.equal(g.elements.get('#resetButton').disabled,false);
+});
+
 test('held arrow keys do not spend repeated moves',()=>{
   const g=createGame();g.startLevel(0);
   g.keyDown({key:'ArrowRight',repeat:true,preventDefault(){}});
