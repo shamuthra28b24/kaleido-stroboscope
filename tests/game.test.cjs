@@ -15,7 +15,7 @@ class Element {
   focus(){this.focused=true}
 }
 
-function createGame(storage={}, reduceMotion=false, storageThrows=false){
+function createGame(storage={}, reduceMotion=false, storageThrows=false, writeThrows=storageThrows){
   const elements=new Map();
   let activeElement=null;
   const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
@@ -26,7 +26,7 @@ function createGame(storage={}, reduceMotion=false, storageThrows=false){
   const sandbox={
     document:{hidden:false,events:documentEvents,addEventListener(type,handler){documentEvents[type]=handler},get activeElement(){return activeElement},querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
     window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler},matchMedia:()=>({matches:reduceMotion})},
-    localStorage:{getItem:key=>{if(storageThrows)throw Error('storage disabled');return storage[key]??null},setItem:(key,value)=>{if(storageThrows)throw Error('storage disabled');storage[key]=value}},
+    localStorage:{getItem:key=>{if(storageThrows)throw Error('storage disabled');return storage[key]??null},setItem:(key,value)=>{if(writeThrows)throw Error('storage disabled');storage[key]=value}},
     requestAnimationFrame(){}
   };
   const hook=`
@@ -100,6 +100,11 @@ test('invalid unlock metadata cannot unlock puzzles or claim completion',()=>{
 test('completion metadata cannot contradict a partially unlocked run',()=>{
   const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":1,"completed":true}'});
   assert.equal(g.completed,false);assert.match(g.elements.get('#savedMessage').textContent,/Progress saves/);
+});
+
+test('completion overlay reports when saving progress fails',()=>{
+  const g=createGame({},false,false,true);g.startLevel(0);solveCurrent(g);g.setElapsed(g.levels[0].flash*3+.1);g.strobe();
+  assert.match(g.elements.get('#overlayText').textContent,/could not be saved/);
 });
 
 test('menu explains when browser storage is unavailable',()=>{
