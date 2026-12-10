@@ -97,6 +97,11 @@ test('invalid unlock metadata cannot unlock puzzles or claim completion',()=>{
   assert.equal(g.elements.get('#levelCards').children[1].disabled,true);
 });
 
+test('completion metadata cannot contradict a partially unlocked run',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":1,"completed":true}'});
+  assert.equal(g.completed,false);assert.match(g.elements.get('#savedMessage').textContent,/Progress saves/);
+});
+
 test('menu explains when browser storage is unavailable',()=>{
   const g=createGame({},false,true);assert.match(g.elements.get('#savedMessage').textContent,/session only/i);
 });
