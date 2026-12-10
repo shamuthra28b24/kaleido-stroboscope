@@ -67,6 +67,13 @@ test('keyboard users get visible focus and reduced-motion styling',()=>{
   assert.match(styles,/prefers-reduced-motion:\s*reduce/);
 });
 
+test('the flash status includes an accessible pulse progress indicator',()=>{
+  assert.match(page,/<progress id="beatProgress" max="1" value="0" aria-label="Current strobe pulse progress">/);
+  const g=createGame();g.startLevel(0);g.setElapsed(.41);g.update(0);
+  assert.ok(g.elements.get('#beatProgress').value>.45&&g.elements.get('#beatProgress').value<.55);
+  g.setElapsed(1.2);g.update(0);assert.equal(g.elements.get('#beatProgress').value,0);
+});
+
 test('a wrong flash cannot finish a correctly aligned puzzle',()=>{
   const g=createGame();g.startLevel(0);solveCurrent(g);g.setElapsed(.12);g.strobe();
   assert.equal(g.state,'play');
