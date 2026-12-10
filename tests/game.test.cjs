@@ -300,3 +300,8 @@ test('completed puzzles save best move and time records without worsening them',
   g.startLevel(0);solveCurrent(g);g.setElapsed(g.levels[0].flash*3+.12);g.strobe();
   assert.deepEqual({...g.records[0]},first);
 });
+
+test('victory dialogs summarize the completed run record',()=>{
+  const g=createGame();g.startLevel(0);solveCurrent(g);g.setElapsed(6.1);g.strobe();
+  assert.match(g.elements.get('#overlayText').textContent,/Best: \d+ moves · 00:06/);
+});
