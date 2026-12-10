@@ -17,12 +17,14 @@ class Element {
 
 function createGame(storage={}, reduceMotion=false, storageThrows=false){
   const elements=new Map();
+  let activeElement=null;
   const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
+  Element.prototype.focus=function(){this.focused=true;activeElement=this};
   const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:700});
   const windowEvents={};
   const documentEvents={};
   const sandbox={
-    document:{hidden:false,events:documentEvents,addEventListener(type,handler){documentEvents[type]=handler},querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
+    document:{hidden:false,events:documentEvents,addEventListener(type,handler){documentEvents[type]=handler},get activeElement(){return activeElement},querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
     window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler},matchMedia:()=>({matches:reduceMotion})},
     localStorage:{getItem:key=>{if(storageThrows)throw Error('storage disabled');return storage[key]??null},setItem:(key,value)=>{if(storageThrows)throw Error('storage disabled');storage[key]=value}},
     requestAnimationFrame(){}
@@ -97,6 +99,16 @@ test('opening an overlay moves keyboard focus to its primary action',()=>{
 test('resuming a paused puzzle returns focus to the pause control',()=>{
   const g=createGame();g.startLevel(0);g.pause();g.elements.get('#overlayPrimary').onclick();
   assert.equal(g.elements.get('#pauseButton').focused,true);
+});
+
+test('keyboard focus wraps among modal actions while the dialog is open',()=>{
+  const g=createGame();g.startLevel(0);g.pause();let prevented=false;
+  g.elements.get('#overlaySecondary').focus();
+  g.keyDown({key:'Tab',repeat:false,shiftKey:false,preventDefault(){prevented=true}});
+  assert.equal(g.elements.get('#overlayPrimary').focused,true);assert.equal(prevented,true);
+  g.elements.get('#overlayPrimary').focus();
+  g.keyDown({key:'Tab',repeat:false,shiftKey:true,preventDefault(){}});
+  assert.equal(g.elements.get('#overlaySecondary').focused,true);
 });
 
 test('keyboard users get visible focus and reduced-motion styling',()=>{
