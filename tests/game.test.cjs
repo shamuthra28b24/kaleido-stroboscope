@@ -59,6 +59,14 @@ test('the game defines three puzzles within their move budgets',()=>{
   assert.deepEqual(Array.from(g.levels,l=>l.mirrors.length),[0,3,3]);
 });
 
+test('level cards preview each puzzle timer and target flash',()=>{
+  const g=createGame();const cards=g.elements.get('#levelCards').children;
+  assert.equal(cards.length,3);
+  assert.match(cards[0].innerHTML,/3 MIN · FLASH 03/);
+  assert.match(cards[1].innerHTML,/3 MIN · FLASH 04/);
+  assert.match(cards[2].innerHTML,/3 MIN · FLASH 05/);
+});
+
 test('game overlays expose a named modal dialog to assistive technology',()=>{
   assert.match(page,/role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText"/);
 });
