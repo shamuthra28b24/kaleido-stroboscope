@@ -111,6 +111,10 @@ test('canvas instructions are available to assistive technology and keyboard foc
   assert.match(styles,/\.visually-hidden\{/);
 });
 
+test('starting a puzzle places keyboard focus on its interactive board',()=>{
+  const g=createGame();g.startLevel(0);assert.equal(g.elements.get('#board').focused,true);
+});
+
 test('opening an overlay moves keyboard focus to its primary action',()=>{
   const g=createGame();g.startLevel(0);g.pause();assert.equal(g.elements.get('#overlayPrimary').focused,true);
 });
