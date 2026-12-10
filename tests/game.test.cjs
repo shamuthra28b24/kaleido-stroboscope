@@ -1,0 +1,80 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const test = require('node:test');
+const vm = require('node:vm');
+
+const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+
+class Element {
+  constructor(){this.hidden=false;this.disabled=false;this.textContent='';this.innerHTML='';this.children=[];this.handlers={};}
+  addEventListener(type,handler){this.handlers[type]=handler}
+  appendChild(child){this.children.push(child)}
+}
+
+function createGame(storage={}){
+  const elements=new Map();
+  const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
+  const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:700});
+  const windowEvents={};
+  const sandbox={
+    document:{querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
+    window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler}},
+    localStorage:{getItem:key=>storage[key]??null,setItem:(key,value)=>{storage[key]=value}},
+    requestAnimationFrame(){}
+  };
+  const hook=`
+    globalThis.gameTest={
+      levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)}
+    };
+    renderMenu();requestAnimationFrame(frame);
+  })();`;
+  const instrumented=source.replace('  renderMenu();requestAnimationFrame(frame);\n})();',hook);
+  assert.notEqual(instrumented,source,'test hook inserted');
+  vm.runInNewContext(instrumented,sandbox);
+  sandbox.gameTest.elements=elements;sandbox.gameTest.storage=storage;
+  return sandbox.gameTest;
+}
+
+function solveCurrent(game){
+  for(let i=0;i<game.puzzle.rings.length;i++){
+    game.selected={type:'ring',index:i};const ring=game.puzzle.rings[i];
+    while(ring.step!==ring.goal){const cw=(ring.goal-ring.step+12)%12,ccw=(ring.step-ring.goal+12)%12;game.changeSelected(cw<=ccw?1:-1)}
+  }
+  for(let i=0;i<game.puzzle.mirrors.length;i++){
+    game.selected={type:'mirror',index:i};const mirror=game.puzzle.mirrors[i];
+    while(mirror.position!==mirror.goal){const cw=(mirror.goal-mirror.position+4)%4,ccw=(mirror.position-mirror.goal+4)%4;game.changeSelected(cw<=ccw?1:-1)}
+  }
+}
+
+test('the game defines three puzzles within their move budgets',()=>{
+  const g=createGame();
+  assert.equal(g.levels.length,3);
+  assert.deepEqual(Array.from(g.levels,l=>l.rings.length),[4,5,6]);
+  assert.deepEqual(Array.from(g.levels,l=>l.moves),[12,15,20]);
+  assert.deepEqual(Array.from(g.levels,l=>l.mirrors.length),[0,3,3]);
+});
+
+test('a wrong flash cannot finish a correctly aligned puzzle',()=>{
+  const g=createGame();g.startLevel(0);solveCurrent(g);g.setElapsed(.12);g.strobe();
+  assert.equal(g.state,'play');
+  assert.match(g.message,/target responds to flash/i);
+});
+
+test('undo, reset, hint, timer, and pause preserve their contracts',()=>{
+  const g=createGame();g.startLevel(0);g.selected={type:'ring',index:0};const initial=g.puzzle.rings[0].step;
+  g.changeSelected(1);assert.equal(g.moves,1);g.undo();assert.equal(g.puzzle.rings[0].step,initial);assert.equal(g.moves,0);
+  g.changeSelected(1);g.hint();assert.equal(g.moves,1);g.reset();assert.equal(g.moves,0);assert.equal(g.puzzle.rings[0].step,initial);
+  const before=g.remaining;g.update(2);assert.equal(g.remaining,before-2);g.pause();const paused=g.remaining;g.update(4);assert.equal(g.remaining,paused);
+});
+
+test('each solved puzzle unlocks the next and completion is saved',()=>{
+  const storage={},g=createGame(storage);g.startLevel(0);
+  for(let i=0;i<3;i++){
+    solveCurrent(g);g.setElapsed(g.levels[g.levelIndex].flash*3+.12);g.strobe();
+    if(i<2){assert.equal(g.state,'levelwin');g.elements.get('#overlayPrimary').onclick()}
+  }
+  assert.equal(g.state,'final');assert.equal(g.completed,true);assert.equal(g.unlocked,3);
+  assert.equal(JSON.parse(storage.kaleidoStroboscopeProgress).completed,true);
+});
