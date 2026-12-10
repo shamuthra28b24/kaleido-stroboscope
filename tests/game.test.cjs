@@ -30,7 +30,7 @@ function createGame(storage={}, reduceMotion=false, storageThrows=false){
   const hook=`
     globalThis.gameTest={
       levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get records(){return records},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
-      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,mirrorAngle,ringMotion,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,mirrorAngle,ringMotion,strobeOpacity,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
     };
     renderMenu();requestAnimationFrame(frame);
   })();`;
@@ -104,6 +104,11 @@ test('reduced motion preference removes ambient ring drift',()=>{
   motionUser.setElapsed(1);quietUser.setElapsed(1);
   assert.notEqual(motionUser.ringMotion(motionUser.puzzle.rings[0]),0);
   assert.equal(quietUser.ringMotion(quietUser.puzzle.rings[0]),0);
+});
+
+test('reduced motion preference softens the canvas strobe flash',()=>{
+  const regular=createGame(),quiet=createGame({},true);regular.startLevel(0);quiet.startLevel(0);regular.strobe();quiet.strobe();
+  assert.ok(quiet.strobeOpacity()<regular.strobeOpacity());
 });
 
 test('the flash status includes an accessible pulse progress indicator',()=>{
