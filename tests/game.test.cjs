@@ -201,6 +201,12 @@ test('held arrow keys do not spend repeated moves',()=>{
   assert.equal(g.moves,1);
 });
 
+test('H shows a free hint for the current puzzle',()=>{
+  const g=createGame();g.startLevel(0);g.keyDown({key:'h',repeat:false,preventDefault(){}});
+  assert.match(g.message,/Hint · Ring 1/);assert.equal(g.moves,0);
+  assert.match(page,/id="hintButton">◎ Hint <kbd>H<\/kbd>/);
+});
+
 test('number keys select rings and Shift plus number selects mirrors',()=>{
   const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":3}'});g.startLevel(2);
   g.keyDown({key:'6',code:'Digit6',repeat:false,shiftKey:false,preventDefault(){}});

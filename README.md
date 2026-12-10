@@ -20,6 +20,7 @@ The board has a move limit and a countdown timer. Fire the strobe with **Space**
 | Shift + 1–3 | Select a mirror |
 | Space | Fire the strobe |
 | U | Undo the previous turn |
+| H | Show a non-consuming hint |
 | R | Reset the current puzzle |
 | Escape | Pause or resume |
 
