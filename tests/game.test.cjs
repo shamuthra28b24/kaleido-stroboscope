@@ -28,7 +28,7 @@ function createGame(storage={}){
   const hook=`
     globalThis.gameTest={
       levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
-      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)}
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)}
     };
     renderMenu();requestAnimationFrame(frame);
   })();`;
@@ -95,6 +95,15 @@ test('number keys select rings and Shift plus number selects mirrors',()=>{
   g.keyDown({key:'@',code:'Digit2',repeat:false,shiftKey:true,preventDefault(){}});
   assert.deepEqual({...g.selected},{type:'mirror',index:1});
   assert.equal(g.moves,0);
+});
+
+test('alignment tallies count rings and mirrors independently',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":3}'});g.startLevel(2);
+  assert.equal(g.alignedRingCount(),0);assert.equal(g.alignedMirrorCount(),0);
+  g.selected={type:'ring',index:0};g.changeSelected(1);g.changeSelected(1);
+  assert.equal(g.alignedRingCount(),1);assert.equal(g.alignedMirrorCount(),0);
+  g.selected={type:'mirror',index:0};g.changeSelected(1);
+  assert.equal(g.alignedMirrorCount(),1);
 });
 
 test('each solved puzzle unlocks the next and completion is saved',()=>{
