@@ -9,7 +9,7 @@ const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 class Element {
-  constructor(){this.hidden=false;this.disabled=false;this.textContent='';this.innerHTML='';this.children=[];this.handlers={};}
+  constructor(){this.hidden=false;this.disabled=false;this.textContent='';this.innerHTML='';this.children=[];this.handlers={};this.dataset={};}
   addEventListener(type,handler){this.handlers[type]=handler}
   appendChild(child){this.children.push(child)}
   focus(){this.focused=true}
@@ -133,6 +133,13 @@ test('the flash status includes an accessible pulse progress indicator',()=>{
   const g=createGame();g.startLevel(0);g.setElapsed(.41);g.update(0);
   assert.ok(g.elements.get('#beatProgress').value>.45&&g.elements.get('#beatProgress').value<.55);
   g.setElapsed(1.2);g.update(0);assert.equal(g.elements.get('#beatProgress').value,0);
+});
+
+test('timer warns at thirty seconds and clears urgency above threshold',()=>{
+  const g=createGame();g.startLevel(0);g.update(149.8);
+  assert.equal(g.elements.get('#timeLeft').dataset.urgent,'false');
+  g.update(.3);assert.equal(g.elements.get('#timeLeft').dataset.urgent,'true');
+  assert.match(styles,/#timeLeft\[data-urgent="true"\]/);
 });
 
 test('a wrong flash cannot finish a correctly aligned puzzle',()=>{

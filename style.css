@@ -2,3 +2,4 @@
 
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px}.level-card:focus-visible{border-color:var(--cyan)}button:disabled{cursor:not-allowed;filter:saturate(.6)}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}.level-card:hover:not(:disabled){transform:none}}
 :root{--pulse-track:#283252}#beatProgress{width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--pulse-track)}#beatProgress::-webkit-progress-bar{background:var(--pulse-track)}#beatProgress::-webkit-progress-value{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}#beatProgress::-moz-progress-bar{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
+#timeLeft[data-urgent="true"]{color:var(--magenta);text-shadow:0 0 12px #ff58cc66}
