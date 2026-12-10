@@ -131,6 +131,14 @@ test('undo, reset, hint, timer, and pause preserve their contracts',()=>{
   const before=g.remaining;g.update(2);assert.equal(g.remaining,before-2);g.pause();const paused=g.remaining;g.update(4);assert.equal(g.remaining,paused);
 });
 
+test('the final allowed turn can be undone before the next turn fails',()=>{
+  const g=createGame();g.startLevel(0);
+  for(let i=0;i<g.levels[0].moves;i++)g.changeSelected(1);
+  assert.equal(g.state,'play');assert.equal(g.moves,g.levels[0].moves);
+  g.undo();assert.equal(g.state,'play');assert.equal(g.moves,g.levels[0].moves-1);
+  g.changeSelected(1);g.changeSelected(1);assert.equal(g.state,'failed');
+});
+
 test('game controls disable while paused and recover on resume',()=>{
   const g=createGame();g.startLevel(0);g.pause();
   for(const id of ['#strobeButton','#turnLeft','#turnRight','#hintButton','#pauseButton','#resetButton','#undoButton'])assert.equal(g.elements.get(id).disabled,true,id);
