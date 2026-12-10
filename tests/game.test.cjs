@@ -29,7 +29,7 @@ function createGame(storage={}){
   const hook=`
     globalThis.gameTest={
       levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
-      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,mirrorAngle,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
     };
     renderMenu();requestAnimationFrame(frame);
   })();`;
@@ -133,6 +133,10 @@ test('alignment tallies count rings and mirrors independently',()=>{
   assert.equal(g.alignedRingCount(),1);assert.equal(g.alignedMirrorCount(),0);
   g.selected={type:'mirror',index:0};g.changeSelected(1);
   assert.equal(g.alignedMirrorCount(),1);
+});
+
+test('mirror readouts report their normalized 45 degree orientation',()=>{
+  const g=createGame();assert.deepEqual([0,1,2,3,4,-1].map(g.mirrorAngle),[0,45,90,135,0,135]);
 });
 
 test('light stops at the first misaligned mirror and reaches the receiver when solved',()=>{
