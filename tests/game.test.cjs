@@ -5,6 +5,7 @@ const test = require('node:test');
 const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
+const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
 
 class Element {
   constructor(){this.hidden=false;this.disabled=false;this.textContent='';this.innerHTML='';this.children=[];this.handlers={};}
@@ -54,6 +55,10 @@ test('the game defines three puzzles within their move budgets',()=>{
   assert.deepEqual(Array.from(g.levels,l=>l.rings.length),[4,5,6]);
   assert.deepEqual(Array.from(g.levels,l=>l.moves),[12,15,20]);
   assert.deepEqual(Array.from(g.levels,l=>l.mirrors.length),[0,3,3]);
+});
+
+test('game overlays expose a named modal dialog to assistive technology',()=>{
+  assert.match(page,/role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText"/);
 });
 
 test('a wrong flash cannot finish a correctly aligned puzzle',()=>{
