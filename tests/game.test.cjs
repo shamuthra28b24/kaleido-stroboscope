@@ -15,7 +15,7 @@ class Element {
   focus(){this.focused=true}
 }
 
-function createGame(storage={}, reduceMotion=false){
+function createGame(storage={}, reduceMotion=false, storageThrows=false){
   const elements=new Map();
   const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
   const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:700});
@@ -24,7 +24,7 @@ function createGame(storage={}, reduceMotion=false){
   const sandbox={
     document:{hidden:false,events:documentEvents,addEventListener(type,handler){documentEvents[type]=handler},querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
     window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler},matchMedia:()=>({matches:reduceMotion})},
-    localStorage:{getItem:key=>storage[key]??null,setItem:(key,value)=>{storage[key]=value}},
+    localStorage:{getItem:key=>{if(storageThrows)throw Error('storage disabled');return storage[key]??null},setItem:(key,value)=>{if(storageThrows)throw Error('storage disabled');storage[key]=value}},
     requestAnimationFrame(){}
   };
   const hook=`
@@ -72,6 +72,10 @@ test('level cards display saved personal bests',()=>{
   const g=createGame({kaleidoStroboscopeProgress:JSON.stringify({unlocked:2,records:{0:{moves:7,seconds:65}}})});
   assert.match(g.elements.get('#levelCards').children[0].innerHTML,/BEST 7 MOVES · 01:05/);
   assert.doesNotMatch(g.elements.get('#levelCards').children[1].innerHTML,/BEST/);
+});
+
+test('menu explains when browser storage is unavailable',()=>{
+  const g=createGame({},false,true);assert.match(g.elements.get('#savedMessage').textContent,/session only/i);
 });
 
 test('game overlays expose a named modal dialog to assistive technology',()=>{
