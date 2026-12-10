@@ -5,6 +5,7 @@
   const ctx = canvas.getContext('2d');
   const W=canvas.width,H=canvas.height,CX=348,CY=350,TAU=Math.PI*2,NOTCH=TAU/12;
   const colors=['#39eaff','#ad7cff','#ff54cf','#ffd164','#71ffd0','#ff778d'];
+  const reducedMotion=!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const shapes=['diamond','triangle','square','cross','hex','circle'];
   const levels=[
     {name:'The Broken Kaleidoscope',rings:[
@@ -48,8 +49,9 @@
   function ringRadii(n){return Array.from({length:n},(_,i)=>48+i*(210-48)/Math.max(1,n-1))}
   function polygon(x,y,r,sides,rot=0){ctx.beginPath();for(let i=0;i<sides;i++){const a=rot+i*TAU/sides,px=x+Math.cos(a)*r,py=y+Math.sin(a)*r;i?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath()}
   function drawMark(x,y,r,shape,color){ctx.save();ctx.translate(x,y);ctx.shadowBlur=9;ctx.shadowColor=color;ctx.strokeStyle=color;ctx.fillStyle=color;ctx.lineWidth=Math.max(1,r*.1);if(shape==='diamond'){polygon(0,0,r,4,Math.PI/4);ctx.stroke()}else if(shape==='triangle'){polygon(0,0,r,3,-Math.PI/2);ctx.stroke()}else if(shape==='square'){ctx.strokeRect(-r*.72,-r*.72,r*1.44,r*1.44)}else if(shape==='cross'){ctx.beginPath();ctx.moveTo(-r,0);ctx.lineTo(r,0);ctx.moveTo(0,-r);ctx.lineTo(0,r);ctx.stroke()}else if(shape==='hex'){polygon(0,0,r,6,0);ctx.stroke()}else{ctx.beginPath();ctx.arc(0,0,r*.65,0,TAU);ctx.fill()}ctx.restore()}
+  function ringMotion(ring,mini=false){return mini||reducedMotion||strobeFlash>0?0:Math.sin(elapsed*ring.speed+ring.phase)*.11}
   function drawRings(cx,cy,rings,mini=false){const radii=mini?Array.from({length:rings.length},(_,i)=>16+i*10):ringRadii(rings.length);rings.forEach((ring,i)=>{const r=radii[i],hue=colors[i%colors.length],w=mini?2:4,selectedRing=!mini&&selected.type==='ring'&&selected.index===i;ctx.save();ctx.shadowBlur=selectedRing?23:8;ctx.shadowColor=hue;ctx.strokeStyle=selectedRing?'#fff':hue;ctx.globalAlpha=mini?.7:.76;ctx.lineWidth=selectedRing?w+2:w;ctx.beginPath();ctx.arc(cx,cy,r,0,TAU);ctx.stroke();ctx.globalAlpha=mini?.26:.32;ctx.lineWidth=1;ctx.beginPath();ctx.arc(cx,cy,r-7,0,TAU);ctx.stroke();ctx.restore();
-      const pose=mini?ring.step:(ring.displayStep??ring.step),motion=mini||strobeFlash>0?0:Math.sin(elapsed*ring.speed+ring.phase)*.11;for(let s=0;s<12;s++){const a=(s+pose)*NOTCH+motion;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;ctx.save();ctx.globalAlpha=mini?.48:.55;ctx.strokeStyle=hue;ctx.lineWidth=mini?1:1.5;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(r-5),cy+Math.sin(a)*(r-5));ctx.lineTo(cx+Math.cos(a)*(r+2),cy+Math.sin(a)*(r+2));ctx.stroke();ctx.restore()}
+      const pose=mini?ring.step:(ring.displayStep??ring.step),motion=ringMotion(ring,mini);for(let s=0;s<12;s++){const a=(s+pose)*NOTCH+motion;const x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r;ctx.save();ctx.globalAlpha=mini?.48:.55;ctx.strokeStyle=hue;ctx.lineWidth=mini?1:1.5;ctx.beginPath();ctx.moveTo(cx+Math.cos(a)*(r-5),cy+Math.sin(a)*(r-5));ctx.lineTo(cx+Math.cos(a)*(r+2),cy+Math.sin(a)*(r+2));ctx.stroke();ctx.restore()}
       const marks=ring.marks||[0,3,7,10];marks.forEach((slot,k)=>{const a=(slot+pose)*NOTCH+motion,x=cx+Math.cos(a)*r,y=cy+Math.sin(a)*r,markR=(mini?3.1:7)+(k===0?(mini?1:2):0);drawMark(x,y,markR,shapes[i%shapes.length],hue)});
       if(!mini){ctx.font='10px ui-monospace,Consolas,monospace';ctx.textAlign='center';ctx.fillStyle=hue;ctx.fillText(`R${i+1}`,cx,cy-r+13)}
     })}

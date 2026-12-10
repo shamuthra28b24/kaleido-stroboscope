@@ -15,7 +15,7 @@ class Element {
   focus(){this.focused=true}
 }
 
-function createGame(storage={}){
+function createGame(storage={}, reduceMotion=false){
   const elements=new Map();
   const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
   const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:700});
@@ -23,14 +23,14 @@ function createGame(storage={}){
   const documentEvents={};
   const sandbox={
     document:{hidden:false,events:documentEvents,addEventListener(type,handler){documentEvents[type]=handler},querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
-    window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler}},
+    window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler},matchMedia:()=>({matches:reduceMotion})},
     localStorage:{getItem:key=>storage[key]??null,setItem:(key,value)=>{storage[key]=value}},
     requestAnimationFrame(){}
   };
   const hook=`
     globalThis.gameTest={
       levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
-      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,mirrorAngle,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,mirrorAngle,ringMotion,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
     };
     renderMenu();requestAnimationFrame(frame);
   })();`;
@@ -79,6 +79,13 @@ test('opening an overlay moves keyboard focus to its primary action',()=>{
 test('keyboard users get visible focus and reduced-motion styling',()=>{
   assert.match(styles,/:focus-visible/);
   assert.match(styles,/prefers-reduced-motion:\s*reduce/);
+});
+
+test('reduced motion preference removes ambient ring drift',()=>{
+  const motionUser=createGame(),quietUser=createGame({},true);motionUser.startLevel(0);quietUser.startLevel(0);
+  motionUser.setElapsed(1);quietUser.setElapsed(1);
+  assert.notEqual(motionUser.ringMotion(motionUser.puzzle.rings[0]),0);
+  assert.equal(quietUser.ringMotion(quietUser.puzzle.rings[0]),0);
 });
 
 test('the flash status includes an accessible pulse progress indicator',()=>{
