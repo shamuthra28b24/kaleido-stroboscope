@@ -88,6 +88,15 @@ test('held arrow keys do not spend repeated moves',()=>{
   assert.equal(g.moves,1);
 });
 
+test('number keys select rings and Shift plus number selects mirrors',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":3}'});g.startLevel(2);
+  g.keyDown({key:'6',code:'Digit6',repeat:false,shiftKey:false,preventDefault(){}});
+  assert.deepEqual({...g.selected},{type:'ring',index:5});
+  g.keyDown({key:'@',code:'Digit2',repeat:false,shiftKey:true,preventDefault(){}});
+  assert.deepEqual({...g.selected},{type:'mirror',index:1});
+  assert.equal(g.moves,0);
+});
+
 test('each solved puzzle unlocks the next and completion is saved',()=>{
   const storage={},g=createGame(storage);g.startLevel(0);
   for(let i=0;i<3;i++){
