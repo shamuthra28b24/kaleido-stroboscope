@@ -101,6 +101,10 @@ test('resuming a paused puzzle returns focus to the pause control',()=>{
   assert.equal(g.elements.get('#pauseButton').focused,true);
 });
 
+test('pausing clears any in-progress strobe flash',()=>{
+  const g=createGame();g.startLevel(0);g.strobe();assert.ok(g.strobeOpacity()>0);g.pause();assert.equal(g.strobeOpacity(),0);
+});
+
 test('keyboard focus wraps among modal actions while the dialog is open',()=>{
   const g=createGame();g.startLevel(0);g.pause();let prevented=false;
   g.elements.get('#overlaySecondary').focus();
