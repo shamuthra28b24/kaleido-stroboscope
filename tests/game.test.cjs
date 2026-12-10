@@ -219,6 +219,8 @@ test('number keys select rings and Shift plus number selects mirrors',()=>{
   assert.deepEqual({...g.selected},{type:'ring',index:5});
   g.keyDown({key:'@',code:'Digit2',repeat:false,shiftKey:true,preventDefault(){}});
   assert.deepEqual({...g.selected},{type:'mirror',index:1});
+  assert.equal(g.elements.get('#selectedLabel').textContent,'Mirror 2');
+  assert.match(page,/id="selectedLabel" aria-live="polite" aria-atomic="true"/);
   assert.equal(g.moves,0);
 });
 
