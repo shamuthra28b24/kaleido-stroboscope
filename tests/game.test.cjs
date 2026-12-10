@@ -12,6 +12,7 @@ class Element {
   constructor(){this.hidden=false;this.disabled=false;this.textContent='';this.innerHTML='';this.children=[];this.handlers={};}
   addEventListener(type,handler){this.handlers[type]=handler}
   appendChild(child){this.children.push(child)}
+  focus(){this.focused=true}
 }
 
 function createGame(storage={}){
@@ -69,6 +70,10 @@ test('level cards preview each puzzle timer and target flash',()=>{
 
 test('game overlays expose a named modal dialog to assistive technology',()=>{
   assert.match(page,/role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText"/);
+});
+
+test('opening an overlay moves keyboard focus to its primary action',()=>{
+  const g=createGame();g.startLevel(0);g.pause();assert.equal(g.elements.get('#overlayPrimary').focused,true);
 });
 
 test('keyboard users get visible focus and reduced-motion styling',()=>{
