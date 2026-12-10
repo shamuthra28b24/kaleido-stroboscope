@@ -63,7 +63,7 @@
   function frame(stamp){const dt=Math.min(.05,(stamp-lastStamp)/1000||0);lastStamp=stamp;update(dt);if(puzzle&&!gameScreen.hidden)draw();requestAnimationFrame(frame)}
   canvas.addEventListener('pointerdown',e=>{if(state!=='play')return;const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;pickAt(x,y)});
   $('#turnLeft').addEventListener('click',()=>changeSelected(-1));$('#turnRight').addEventListener('click',()=>changeSelected(1));$('#strobeButton').addEventListener('click',strobe);$('#undoButton').addEventListener('click',undo);$('#hintButton').addEventListener('click',hint);$('#pauseButton').addEventListener('click',pause);$('#resetButton').addEventListener('click',reset);$('#homeButton').addEventListener('click',renderMenu);
-  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowleft','arrowright'].includes(k))e.preventDefault();if(state==='menu')return;if(k==='escape'){if(state==='play')pause();else if(state==='paused'){state='play';overlay.hidden=true}return}if(state!=='play')return;if(k==='arrowleft')changeSelected(-1);if(k==='arrowright')changeSelected(1);if(k===' ')strobe();if(k==='u')undo();if(k==='r')reset()});
+  window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;if(state==='menu')return;if(k==='escape'){if(state==='play')pause();else if(state==='paused'){state='play';overlay.hidden=true}return}if(state!=='play')return;if(k==='arrowleft')changeSelected(-1);if(k==='arrowright')changeSelected(1);if(k===' ')strobe();if(k==='u')undo();if(k==='r')reset()});
   window.addEventListener('resize',()=>{if(puzzle)draw()});
   renderMenu();requestAnimationFrame(frame);
 })();

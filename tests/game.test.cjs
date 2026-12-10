@@ -80,6 +80,14 @@ test('undo, reset, hint, timer, and pause preserve their contracts',()=>{
   const before=g.remaining;g.update(2);assert.equal(g.remaining,before-2);g.pause();const paused=g.remaining;g.update(4);assert.equal(g.remaining,paused);
 });
 
+test('held arrow keys do not spend repeated moves',()=>{
+  const g=createGame();g.startLevel(0);
+  g.keyDown({key:'ArrowRight',repeat:true,preventDefault(){}});
+  assert.equal(g.moves,0);
+  g.keyDown({key:'ArrowRight',repeat:false,preventDefault(){}});
+  assert.equal(g.moves,1);
+});
+
 test('each solved puzzle unlocks the next and completion is saved',()=>{
   const storage={},g=createGame(storage);g.startLevel(0);
   for(let i=0;i<3;i++){
