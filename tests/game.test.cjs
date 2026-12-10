@@ -124,6 +124,11 @@ test('resuming a paused puzzle returns focus to the pause control',()=>{
   assert.equal(g.elements.get('#pauseButton').focused,true);
 });
 
+test('returning from a puzzle dialog focuses the level selection',()=>{
+  const g=createGame();g.startLevel(0);g.pause();g.elements.get('#overlaySecondary').onclick();
+  assert.equal(g.state,'menu');assert.equal(g.elements.get('#levelCards').children[0].focused,true);
+});
+
 test('pausing clears any in-progress strobe flash',()=>{
   const g=createGame();g.startLevel(0);g.strobe();assert.ok(g.strobeOpacity()>0);g.pause();assert.equal(g.strobeOpacity(),0);
 });
