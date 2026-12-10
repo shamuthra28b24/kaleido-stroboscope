@@ -105,6 +105,12 @@ test('game overlays expose a named modal dialog to assistive technology',()=>{
   assert.match(page,/role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText"/);
 });
 
+test('canvas instructions are available to assistive technology and keyboard focus',()=>{
+  assert.match(page,/<canvas id="board"[^>]*aria-describedby="boardHelp" tabindex="0"/);
+  assert.match(page,/<span id="boardHelp" class="visually-hidden">Select a ring or mirror/);
+  assert.match(styles,/\.visually-hidden\{/);
+});
+
 test('opening an overlay moves keyboard focus to its primary action',()=>{
   const g=createGame();g.startLevel(0);g.pause();assert.equal(g.elements.get('#overlayPrimary').focused,true);
 });

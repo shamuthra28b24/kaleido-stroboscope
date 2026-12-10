@@ -28,7 +28,7 @@
         <div><small>TIME</small><strong id="timeLeft">—</strong></div>
         <div><small>FLASH SEQUENCE</small><strong id="beatReadout">—</strong><progress id="beatProgress" max="1" value="0" aria-label="Current strobe pulse progress"></progress></div>
       </div>
-      <div class="canvas-wrap"><canvas id="board" width="1000" height="700" aria-label="Interactive kaleidoscope puzzle"></canvas>
+      <div class="canvas-wrap"><canvas id="board" width="1000" height="700" aria-label="Interactive kaleidoscope puzzle" aria-describedby="boardHelp" tabindex="0"></canvas><span id="boardHelp" class="visually-hidden">Select a ring or mirror by clicking it. Use the left and right arrow keys to rotate the selected object, Space to fire the strobe, and number keys to select rings.</span>
         <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText" hidden><div class="overlay-card"><span id="overlayKicker" class="eyebrow">SIGNAL</span><h2 id="overlayTitle">Paused</h2><p id="overlayText"></p><div class="overlay-actions"><button id="overlayPrimary" class="primary">Continue</button><button id="overlaySecondary" class="quiet">LEVEL SELECT</button></div></div></div>
       </div>
       <div class="control-deck">
