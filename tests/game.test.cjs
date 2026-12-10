@@ -217,6 +217,12 @@ test('H shows a free hint for the current puzzle',()=>{
   assert.match(page,/id="hintButton">◎ Hint <kbd>H<\/kbd>/);
 });
 
+test('P pauses and resumes without resetting the puzzle',()=>{
+  const g=createGame();g.startLevel(0);g.changeSelected(1);g.keyDown({key:'p',repeat:false,preventDefault(){}});
+  assert.equal(g.state,'paused');g.keyDown({key:'p',repeat:false,preventDefault(){}});
+  assert.equal(g.state,'play');assert.equal(g.moves,1);assert.match(page,/P \/ ESC/);
+});
+
 test('number keys select rings and Shift plus number selects mirrors',()=>{
   const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":3}'});g.startLevel(2);
   g.keyDown({key:'6',code:'Digit6',repeat:false,shiftKey:false,preventDefault(){}});

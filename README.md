@@ -22,7 +22,7 @@ The board has a move limit and a countdown timer. Fire the strobe with **Space**
 | U | Undo the previous turn |
 | H | Show a non-consuming hint |
 | R | Reset the current puzzle |
-| Escape | Pause or resume |
+| P or Escape | Pause or resume |
 
 Progress and personal bests are stored in this browser using local storage. If storage is unavailable, the game remains playable and the menu explains that progress is session-only. The timer pauses when the page is hidden. Canvas ring drift follows the operating system's reduced-motion preference.
 
