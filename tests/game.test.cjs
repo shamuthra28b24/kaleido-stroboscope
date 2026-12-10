@@ -60,6 +60,14 @@ test('the game defines three puzzles within their move budgets',()=>{
   assert.deepEqual(Array.from(g.levels,l=>l.mirrors.length),[0,3,3]);
 });
 
+test('a shortest alignment path solves every puzzle within its move limit',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":3}'});
+  for(let i=0;i<g.levels.length;i++){
+    g.startLevel(i);solveCurrent(g);assert.ok(g.moves<=g.levels[i].moves,`${g.levels[i].name}: ${g.moves}/${g.levels[i].moves}`);
+    g.setElapsed(g.levels[i].flash*3+.1);g.strobe();assert.ok(['levelwin','final'].includes(g.state),`${g.levels[i].name} should accept its target flash`);
+  }
+});
+
 test('level cards preview each puzzle timer and target flash',()=>{
   const g=createGame();const cards=g.elements.get('#levelCards').children;
   assert.equal(cards.length,3);

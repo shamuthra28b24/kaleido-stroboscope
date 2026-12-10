@@ -16,18 +16,20 @@ The board has a move limit and a countdown timer. Fire the strobe with **Space**
 | --- | --- |
 | Click a ring or mirror | Select it |
 | Left / Right Arrow | Rotate selected object |
+| 1–6 | Select a ring |
+| Shift + 1–3 | Select a mirror |
 | Space | Fire the strobe |
 | U | Undo the previous turn |
 | R | Reset the current puzzle |
 | Escape | Pause or resume |
 
-Progress is stored in this browser using local storage. The game continues to work if storage is unavailable, but unlocks will not persist between sessions.
+Progress and personal bests are stored in this browser using local storage. If storage is unavailable, the game remains playable and the menu explains that progress is session-only. The timer pauses when the page is hidden. Canvas ring drift follows the operating system's reduced-motion preference.
 
 ## Project layout
 
 - `index.html` contains the menu, status bar, controls, and overlay.
 - `style.css` contains the responsive neon interface.
 - `game.js` contains puzzle data, state transitions, controls, timing, progress saving, and Canvas rendering.
-- `tests/game.test.cjs` exercises puzzle progression and core rules with Node.js built-ins.
+- `tests/game.test.cjs` checks all three playable solutions and move budgets, timing locks, mirror routing, controls, pause behavior, accessibility helpers, progress saves, and storage fallback using Node.js built-ins.
 
 Run `npm test` to execute the game logic tests.
