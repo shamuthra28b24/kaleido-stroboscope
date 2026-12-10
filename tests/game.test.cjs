@@ -143,6 +143,11 @@ test('keyboard users get visible focus and reduced-motion styling',()=>{
   assert.match(styles,/prefers-reduced-motion:\s*reduce/);
 });
 
+test('primary game controls meet the 44 pixel touch target minimum',()=>{
+  assert.match(styles,/\.quiet,\.utility-deck button,\.turn,\.strobe\{min-height:44px\}/);
+  assert.match(styles,/\.turn\{width:44px;height:44px\}/);
+});
+
 test('reduced motion preference removes ambient ring drift',()=>{
   const motionUser=createGame(),quietUser=createGame({},true);motionUser.startLevel(0);quietUser.startLevel(0);
   motionUser.setElapsed(1);quietUser.setElapsed(1);

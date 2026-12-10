@@ -4,3 +4,4 @@
 :root{--pulse-track:#283252}#beatProgress{width:100%;height:4px;border:0;border-radius:4px;overflow:hidden;appearance:none;background:var(--pulse-track)}#beatProgress::-webkit-progress-bar{background:var(--pulse-track)}#beatProgress::-webkit-progress-value{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}#beatProgress::-moz-progress-bar{background:var(--cyan);box-shadow:0 0 10px var(--cyan)}
 #timeLeft[data-urgent="true"]{color:var(--magenta);text-shadow:0 0 12px #ff58cc66}
 .visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.quiet,.utility-deck button,.turn,.strobe{min-height:44px}.turn{width:44px;height:44px}
