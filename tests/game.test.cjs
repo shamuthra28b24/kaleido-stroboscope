@@ -28,7 +28,7 @@ function createGame(storage={}){
   const hook=`
     globalThis.gameTest={
       levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
-      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)}
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)}
     };
     renderMenu();requestAnimationFrame(frame);
   })();`;
@@ -104,6 +104,15 @@ test('alignment tallies count rings and mirrors independently',()=>{
   assert.equal(g.alignedRingCount(),1);assert.equal(g.alignedMirrorCount(),0);
   g.selected={type:'mirror',index:0};g.changeSelected(1);
   assert.equal(g.alignedMirrorCount(),1);
+});
+
+test('light stops at the first misaligned mirror and reaches the receiver when solved',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":3}'});g.startLevel(1);
+  assert.equal(g.beamRoute().filter(s=>s.kind==='incoming').length,1);
+  g.selected={type:'mirror',index:0};g.changeSelected(1);g.changeSelected(1);
+  assert.equal(g.beamRoute().filter(s=>s.kind==='incoming').length,2);
+  for(let i=1;i<g.puzzle.mirrors.length;i++){g.selected={type:'mirror',index:i};const m=g.puzzle.mirrors[i],cw=(m.goal-m.position+4)%4,ccw=(m.position-m.goal+4)%4;for(let n=0;n<Math.min(cw,ccw);n++)g.changeSelected(cw<=ccw?1:-1)}
+  assert.equal(g.beamRoute().at(-1).kind,'receiver');
 });
 
 test('each solved puzzle unlocks the next and completion is saved',()=>{
