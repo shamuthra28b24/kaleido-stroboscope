@@ -6,6 +6,7 @@ const vm = require('node:vm');
 
 const source = fs.readFileSync(path.join(__dirname, '..', 'game.js'), 'utf8');
 const page = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const styles = fs.readFileSync(path.join(__dirname, '..', 'style.css'), 'utf8');
 
 class Element {
   constructor(){this.hidden=false;this.disabled=false;this.textContent='';this.innerHTML='';this.children=[];this.handlers={};}
@@ -59,6 +60,11 @@ test('the game defines three puzzles within their move budgets',()=>{
 
 test('game overlays expose a named modal dialog to assistive technology',()=>{
   assert.match(page,/role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText"/);
+});
+
+test('keyboard users get visible focus and reduced-motion styling',()=>{
+  assert.match(styles,/:focus-visible/);
+  assert.match(styles,/prefers-reduced-motion:\s*reduce/);
 });
 
 test('a wrong flash cannot finish a correctly aligned puzzle',()=>{
