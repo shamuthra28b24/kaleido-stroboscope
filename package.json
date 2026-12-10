@@ -4,6 +4,7 @@
   "private": true,
   "description": "A three-level optical puzzle game",
   "scripts": {
-    "test": "node --test tests/*.test.cjs"
+    "test": "node --test tests/*.test.cjs",
+    "check": "node --check game.js && npm test"
   }
 }

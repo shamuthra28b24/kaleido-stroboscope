@@ -33,4 +33,4 @@ Progress and personal bests are stored in this browser using local storage. If s
 - `game.js` contains puzzle data, state transitions, controls, timing, progress saving, and Canvas rendering.
 - `tests/game.test.cjs` checks all three playable solutions and move budgets, timing locks, mirror routing, controls, pause behavior, accessibility helpers, progress saves, and storage fallback using Node.js built-ins.
 
-Run `npm test` to execute the game logic tests.
+Run `npm test` to execute the game logic tests, or `npm run check` to run the JavaScript syntax check followed by the full test suite.
