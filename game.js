@@ -69,5 +69,6 @@
   $('#turnLeft').addEventListener('click',()=>changeSelected(-1));$('#turnRight').addEventListener('click',()=>changeSelected(1));$('#strobeButton').addEventListener('click',strobe);$('#undoButton').addEventListener('click',undo);$('#hintButton').addEventListener('click',hint);$('#pauseButton').addEventListener('click',pause);$('#resetButton').addEventListener('click',reset);$('#homeButton').addEventListener('click',renderMenu);
   window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();if([' ','arrowleft','arrowright'].includes(k))e.preventDefault();if(e.repeat)return;if(state==='menu')return;if(k==='escape'){if(state==='play')pause();else if(state==='paused'){state='play';overlay.hidden=true;refreshHud()}return}if(state!=='play')return;if(k==='arrowleft')changeSelected(-1);if(k==='arrowright')changeSelected(1);if(k===' ')strobe();if(k==='u')undo();if(k==='r')reset();const match=/^(?:Digit|Numpad)([1-6])$/.exec(e.code||'');if(match){const index=Number(match[1])-1;if(e.shiftKey){if(index<puzzle.mirrors.length)selectObject('mirror',index)}else if(index<puzzle.rings.length)selectObject('ring',index)}});
   window.addEventListener('resize',()=>{if(puzzle)draw()});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&state==='play')pause()});
   renderMenu();requestAnimationFrame(frame);
 })();

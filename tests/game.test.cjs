@@ -19,8 +19,9 @@ function createGame(storage={}){
   const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
   const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:700});
   const windowEvents={};
+  const documentEvents={};
   const sandbox={
-    document:{querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
+    document:{hidden:false,events:documentEvents,addEventListener(type,handler){documentEvents[type]=handler},querySelector:get,querySelectorAll:()=>[],createElement:()=>new Element()},
     window:{events:windowEvents,addEventListener(type,handler){windowEvents[type]=handler}},
     localStorage:{getItem:key=>storage[key]??null,setItem:(key,value)=>{storage[key]=value}},
     requestAnimationFrame(){}
@@ -28,7 +29,7 @@ function createGame(storage={}){
   const hook=`
     globalThis.gameTest={
       levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
-      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)}
+      startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
     };
     renderMenu();requestAnimationFrame(frame);
   })();`;
@@ -92,6 +93,12 @@ test('game controls disable while paused and recover on resume',()=>{
   for(const id of ['#strobeButton','#turnLeft','#turnRight','#hintButton','#pauseButton','#resetButton','#undoButton'])assert.equal(g.elements.get(id).disabled,true,id);
   g.elements.get('#overlayPrimary').onclick();
   assert.equal(g.state,'play');assert.equal(g.elements.get('#strobeButton').disabled,false);assert.equal(g.elements.get('#resetButton').disabled,false);
+});
+
+test('switching away pauses the countdown automatically',()=>{
+  const g=createGame();g.startLevel(0);g.update(1);const left=g.remaining;
+  g.visibilityChange(true);assert.equal(g.state,'paused');g.update(20);assert.equal(g.remaining,left);
+  g.visibilityChange(false);assert.equal(g.state,'paused');
 });
 
 test('held arrow keys do not spend repeated moves',()=>{
