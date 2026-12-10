@@ -94,6 +94,11 @@ test('opening an overlay moves keyboard focus to its primary action',()=>{
   const g=createGame();g.startLevel(0);g.pause();assert.equal(g.elements.get('#overlayPrimary').focused,true);
 });
 
+test('resuming a paused puzzle returns focus to the pause control',()=>{
+  const g=createGame();g.startLevel(0);g.pause();g.elements.get('#overlayPrimary').onclick();
+  assert.equal(g.elements.get('#pauseButton').focused,true);
+});
+
 test('keyboard users get visible focus and reduced-motion styling',()=>{
   assert.match(styles,/:focus-visible/);
   assert.match(styles,/prefers-reduced-motion:\s*reduce/);
