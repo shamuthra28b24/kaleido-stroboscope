@@ -20,7 +20,7 @@ function createGame(storage={}, reduceMotion=false, storageThrows=false){
   let activeElement=null;
   const get=s=>{if(!elements.has(s))elements.set(s,new Element());return elements.get(s)};
   Element.prototype.focus=function(){this.focused=true;activeElement=this};
-  const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:1000,height:700});
+  const canvas=get('#board');canvas.width=1000;canvas.height=700;canvas.getContext=()=>({});canvas.addEventListener=Element.prototype.addEventListener;canvas.getBoundingClientRect=()=>({left:0,top:0,width:500,height:350});
   const windowEvents={};
   const documentEvents={};
   const sandbox={
@@ -222,6 +222,14 @@ test('number keys select rings and Shift plus number selects mirrors',()=>{
   assert.equal(g.elements.get('#selectedLabel').textContent,'Mirror 2');
   assert.match(page,/id="selectedLabel" aria-live="polite" aria-atomic="true"/);
   assert.equal(g.moves,0);
+});
+
+test('pointer selection maps responsive canvas coordinates to game space',()=>{
+  const g=createGame({'kaleidoStroboscopeProgress':'{"unlocked":3}'});g.startLevel(1);
+  g.elements.get('#board').handlers.pointerdown({clientX:198,clientY:175});
+  assert.deepEqual({...g.selected},{type:'ring',index:0});
+  g.elements.get('#board').handlers.pointerdown({clientX:285,clientY:86});
+  assert.deepEqual({...g.selected},{type:'mirror',index:0});
 });
 
 test('alignment tallies count rings and mirrors independently',()=>{
