@@ -91,6 +91,12 @@ test('invalid saved personal bests are ignored safely',()=>{
   assert.doesNotMatch(g.elements.get('#levelCards').children[2].innerHTML,/BEST/);
 });
 
+test('invalid unlock metadata cannot unlock puzzles or claim completion',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:'{"unlocked":"3","completed":"true"}'});
+  assert.equal(g.unlocked,1);assert.equal(g.completed,false);
+  assert.equal(g.elements.get('#levelCards').children[1].disabled,true);
+});
+
 test('menu explains when browser storage is unavailable',()=>{
   const g=createGame({},false,true);assert.match(g.elements.get('#savedMessage').textContent,/session only/i);
 });
