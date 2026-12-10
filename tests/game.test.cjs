@@ -29,7 +29,7 @@ function createGame(storage={}, reduceMotion=false){
   };
   const hook=`
     globalThis.gameTest={
-      levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
+      levels,get state(){return state},get levelIndex(){return levelIndex},get puzzle(){return puzzle},get moves(){return moves},get remaining(){return remaining},get elapsed(){return elapsed},get unlocked(){return unlocked},get completed(){return completed},get records(){return records},get selected(){return selected},set selected(value){selected=value},get history(){return history},get message(){return message},
       startLevel,changeSelected,undo,reset,hint,pause,strobe,allAligned,alignedRingCount,alignedMirrorCount,beamRoute,mirrorAngle,ringMotion,currentBeat,update,renderMenu,setElapsed(value){elapsed=value},keyDown(event){window.events.keydown(event)},visibilityChange(hidden){document.hidden=hidden;document.events.visibilitychange()}
     };
     renderMenu();requestAnimationFrame(frame);
@@ -168,4 +168,11 @@ test('each solved puzzle unlocks the next and completion is saved',()=>{
   }
   assert.equal(g.state,'final');assert.equal(g.completed,true);assert.equal(g.unlocked,3);
   assert.equal(JSON.parse(storage.kaleidoStroboscopeProgress).completed,true);
+});
+
+test('completed puzzles save best move and time records without worsening them',()=>{
+  const storage={},g=createGame(storage);g.startLevel(0);solveCurrent(g);g.setElapsed(g.levels[0].flash*3+.12);g.strobe();
+  const first={...g.records[0]};assert.equal(JSON.parse(storage.kaleidoStroboscopeProgress).records[0].moves,first.moves);
+  g.startLevel(0);solveCurrent(g);g.setElapsed(g.levels[0].flash*3+.12);g.strobe();
+  assert.deepEqual({...g.records[0]},first);
 });
