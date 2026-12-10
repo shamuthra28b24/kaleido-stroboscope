@@ -84,6 +84,13 @@ test('level cards display saved personal bests',()=>{
   assert.doesNotMatch(g.elements.get('#levelCards').children[1].innerHTML,/BEST/);
 });
 
+test('invalid saved personal bests are ignored safely',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:JSON.stringify({unlocked:3,records:{0:{moves:99,seconds:60},1:{moves:5,seconds:-2},2:'corrupt'}})});
+  assert.doesNotMatch(g.elements.get('#levelCards').children[0].innerHTML,/BEST/);
+  assert.doesNotMatch(g.elements.get('#levelCards').children[1].innerHTML,/BEST/);
+  assert.doesNotMatch(g.elements.get('#levelCards').children[2].innerHTML,/BEST/);
+});
+
 test('menu explains when browser storage is unavailable',()=>{
   const g=createGame({},false,true);assert.match(g.elements.get('#savedMessage').textContent,/session only/i);
 });
