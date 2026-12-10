@@ -68,6 +68,12 @@ test('level cards preview each puzzle timer and target flash',()=>{
   assert.match(cards[2].innerHTML,/3 MIN · FLASH 05/);
 });
 
+test('level cards display saved personal bests',()=>{
+  const g=createGame({kaleidoStroboscopeProgress:JSON.stringify({unlocked:2,records:{0:{moves:7,seconds:65}}})});
+  assert.match(g.elements.get('#levelCards').children[0].innerHTML,/BEST 7 MOVES · 01:05/);
+  assert.doesNotMatch(g.elements.get('#levelCards').children[1].innerHTML,/BEST/);
+});
+
 test('game overlays expose a named modal dialog to assistive technology',()=>{
   assert.match(page,/role="dialog" aria-modal="true" aria-labelledby="overlayTitle" aria-describedby="overlayText"/);
 });
